@@ -7,10 +7,10 @@ use Junges\Kafka\Message\Message;
 
 final class KafkaEventPublisher
 {
-    public function publish(string $projectId, array $payload)
+    public function publish(string $dsn, array $payload)
     {
         $message = new Message(
-            key: $projectId,
+            key: $dsn,
             body: json_encode($payload),
         );
 
