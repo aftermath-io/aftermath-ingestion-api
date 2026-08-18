@@ -51,6 +51,11 @@ class EventRequest extends FormRequest
                 'uuid',
             ],
 
+            'trace_id' => [
+                'nullable',
+                'uuid',
+            ],
+
             'type' => [
                 'required',
                 'string',
