@@ -6,7 +6,7 @@ Send events to:
 POST /api/ingest/{dsn}
 ```
 
-Every request requires an `event_id` UUID, a valid date `timestamp`, an `environment`, an event `type`, and a `payload`. There is also the option to add a `trace_id` to group events into traces.
+Every request requires an `event_id` UUID, a valid date `timestamp`, an `environment`, an event `type`, and a `payload`. There is also the option to add a `trace_id` to group events into traces. See the [trace payload contract](trace-payload.md) to submit the corresponding trace and span data.
 
 ```json
 {

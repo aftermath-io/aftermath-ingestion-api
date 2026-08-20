@@ -53,6 +53,16 @@ class TraceRequest extends FormRequest
                 'string',
             ],
 
+            'spans.*.kind' => [
+                'required',
+                'string'
+            ],
+
+            'spans.*.status' => [
+                'required',
+                'string',
+            ],
+
             'spans.*.started_at' => [
                 'required',
                 'numeric',
