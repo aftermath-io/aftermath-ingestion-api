@@ -58,7 +58,7 @@ class TraceRequest extends FormRequest
                 'numeric',
             ],
 
-            'spans.*.ended_at' => [
+            'spans.*.finished_at' => [
                 'nullable',
                 'numeric',
             ],
