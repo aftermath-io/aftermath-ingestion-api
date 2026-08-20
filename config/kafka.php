@@ -25,6 +25,11 @@ return [
         'aftermath-events',
     ),
 
+    'topic_traces' => env(
+        'KAFKA_TOPIC_TRACES',
+        'aftermath-traces',
+    ),
+
     /*
      | Kafka consumers belonging to the same consumer group share a group id.
      | The consumers in a group then divides the topic partitions as fairly amongst themselves as possible by
