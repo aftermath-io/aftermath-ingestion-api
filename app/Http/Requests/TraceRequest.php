@@ -30,7 +30,7 @@ class TraceRequest extends FormRequest
 
             'started_at' => [
                 'required',
-                'float',
+                'numeric',
             ],
 
             'spans' => [
@@ -55,12 +55,12 @@ class TraceRequest extends FormRequest
 
             'spans.*.started_at' => [
                 'required',
-                'float',
+                'numeric',
             ],
 
             'spans.*.ended_at' => [
                 'nullable',
-                'float',
+                'numeric',
             ],
 
             'spans.*.attributes' => [

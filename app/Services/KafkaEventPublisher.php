@@ -18,6 +18,10 @@ final class KafkaEventPublisher
             ->onTopic(config('kafka.topic_events'))
             ->withMessage($message)
             ->send();
+
+        logger()->debug('Published message via ' . config('kafka.topic_events'), [
+            'message' => $message,
+        ]);
     }
 
     public function publishTrace(string $dsn, array $payload)
@@ -31,5 +35,9 @@ final class KafkaEventPublisher
             ->onTopic(config('kafka.topic_traces'))
             ->withMessage($message)
             ->send();
+
+        logger()->debug('Published message via ' . config('kafka.topic_traces'), [
+            'message' => $message,
+        ]);
     }
 }
