@@ -23,19 +23,27 @@ class EventRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $payload = $this->input('payload');
+        $events = $this->input('events');
 
-        if (! is_array($payload)) {
+        if (! is_array($events)) {
             return;
         }
 
-        $normalizedPayload = match (EventType::tryFrom((string) $this->input('type'))) {
-            EventType::Exception => $this->normalizeExceptionPayload($payload),
-            EventType::Log => $this->normalizeLogPayload($payload),
-            default => $payload,
-        };
+        $this->merge([
+            'events' => array_map(function (mixed $event): mixed {
+                if (! is_array($event) || ! isset($event['payload']) || ! is_array($event['payload'])) {
+                    return $event;
+                }
 
-        $this->merge(['payload' => $normalizedPayload]);
+                $event['payload'] = match (EventType::tryFrom((string) ($event['type'] ?? ''))) {
+                    EventType::Exception => $this->normalizeExceptionPayload($event['payload']),
+                    EventType::Log => $this->normalizeLogPayload($event['payload']),
+                    default => $event['payload'],
+                };
+
+                return $event;
+            }, $events),
+        ]);
     }
 
     /**
@@ -45,7 +53,7 @@ class EventRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $eventRules = [
             'event_id' => [
                 'required',
                 'uuid',
@@ -191,6 +199,28 @@ class EventRequest extends FormRequest
                 'array',
             ],
         ];
+
+        $rules = [
+            'events' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+            'events.*' => [
+                'array',
+            ],
+        ];
+
+        foreach ($eventRules as $attribute => $eventRule) {
+            $rules["events.*.{$attribute}"] = array_map(
+                fn (ValidationRule|array|string $rule): ValidationRule|array|string => is_string($rule)
+                    ? str_replace('required_if:type,', 'required_if:events.*.type,', $rule)
+                    : $rule,
+                $eventRule,
+            );
+        }
+
+        return $rules;
     }
 
     /**

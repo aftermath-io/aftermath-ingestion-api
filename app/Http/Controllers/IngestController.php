@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Response;
 use App\Http\Requests\EventRequest;
 use App\Http\Requests\TraceRequest;
 use App\Services\KafkaEventPublisher;
+use Illuminate\Http\Response;
 
 class IngestController extends Controller
 {
@@ -14,10 +14,9 @@ class IngestController extends Controller
      */
     public function event(EventRequest $request, string $dsn, KafkaEventPublisher $publisher)
     {
-        $publisher->publishEvent(
-            $dsn,
-            $request->validated(),
-        );
+        foreach ($request->validated('events') as $event) {
+            $publisher->publishEvent($dsn, $event);
+        }
 
         return response('', Response::HTTP_ACCEPTED);
     }

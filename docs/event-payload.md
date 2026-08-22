@@ -6,16 +6,20 @@ Send events to:
 POST /api/ingest/{dsn}
 ```
 
-Every request requires an `event_id` UUID, a valid date `timestamp`, an `environment`, an event `type`, and a `payload`. There is also the option to add a `trace_id` to group events into traces. See the [trace payload contract](trace-payload.md) to submit the corresponding trace and span data.
+Every request requires a non-empty `events` array. Each event requires an `event_id` UUID, a valid date `timestamp`, an `environment`, an event `type`, and a `payload`. There is also the option to add a `trace_id` to group events into traces. Each event is published as an individual Kafka message. See the [trace payload contract](trace-payload.md) to submit the corresponding trace and span data.
 
 ```json
 {
-  "event_id": "9c2a8d2e-b5af-4fce-8d2e-6c02d77b707e",
-  "trace_id": "9c2a8d2e-b5af-4fce-8d2e-6c02d77b707e",
-  "type": "exception",
-  "timestamp": "2026-08-17T12:00:00Z",
-  "environment": "production",
-  "payload": {}
+  "events": [
+    {
+      "event_id": "9c2a8d2e-b5af-4fce-8d2e-6c02d77b707e",
+      "trace_id": "9c2a8d2e-b5af-4fce-8d2e-6c02d77b707e",
+      "type": "exception",
+      "timestamp": "2026-08-17T12:00:00Z",
+      "environment": "production",
+      "payload": {}
+    }
+  ]
 }
 ```
 
