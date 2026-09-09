@@ -1,0 +1,64 @@
+name: Deploy production
+
+on:
+  push:
+    tags:
+      - '**'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ingestion-production-deployment
+  cancel-in-progress: false
+
+env:
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-aftermath-prod' }}
+  AZURE_ACR_NAME: ${{ vars.AZURE_ACR_NAME || 'aftermathprod4eugh6' }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push image
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          login_server="$(az acr show \
+            --name "$AZURE_ACR_NAME" \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --query loginServer \
+            --output tsv)"
+          image="$login_server/ingestion:$IMAGE_TAG"
+
+          az acr login --name "$AZURE_ACR_NAME"
+          docker build --tag "$image" .
+          docker push "$image"
+
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy Ingestion
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: |
+          set -euo pipefail
+          az containerapp update \
+            --name aftermath-prod-ingestion \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --image "$IMAGE" \
+            --output none
