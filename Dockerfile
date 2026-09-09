@@ -6,7 +6,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
 
 FROM php:8.3-cli-bookworm
 
@@ -25,7 +24,6 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
 
 COPY . .
-COPY --from=frontend /app/public/build ./public/build
 
 RUN composer dump-autoload --no-dev --optimize \
     && chmod -R ug+rwx storage bootstrap/cache

@@ -15,9 +15,9 @@ return [
      | Default sasl configuration
      */
     'sasl' => [
-        'mechanisms' => env('KAFKA_MECHANISMS', 'PLAINTEXT'),
-        'username' => env('KAFKA_USERNAME', null),
-        'password' => env('KAFKA_PASSWORD', null),
+        'mechanisms' => env('KAFKA_SASL_MECHANISM', 'PLAINTEXT'),
+        'username' => env('KAFKA_SASL_USERNAME', null),
+        'password' => env('KAFKA_SASL_PASSWORD', null),
     ],
 
     'topic_events' => env(
