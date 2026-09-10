@@ -56,7 +56,7 @@ final class KafkaEventPublisher
             ->withConfigOptions($options)
             ->send();
 
-        logger()->debug('Published Kafka message', [
+        logger()->info('Published Kafka message', [
             'topic' => $topic,
             'dsn' => $dsn,
         ]);

@@ -14,6 +14,10 @@ class IngestController extends Controller
      */
     public function event(EventRequest $request, string $dsn, KafkaEventPublisher $publisher)
     {
+        logger()->info('Publishing Kafka event', [
+            'dsn' => $dsn,
+        ]);
+
         foreach ($request->validated('events') as $event) {
             $publisher->publishEvent($dsn, $event);
         }
@@ -23,6 +27,10 @@ class IngestController extends Controller
 
     public function trace(TraceRequest $request, string $dsn, KafkaEventPublisher $publisher)
     {
+        logger()->info('Publishing Kafka trace', [
+            'dsn' => $dsn,
+        ]);
+
         $publisher->publishTrace(
             $dsn,
             $request->validated(),
