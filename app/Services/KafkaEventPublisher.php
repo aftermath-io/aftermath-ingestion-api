@@ -29,7 +29,7 @@ final class KafkaEventPublisher
     {
         $message = new Message(
             key: $dsn,
-            body: json_encode($payload),
+            body: $payload
         );
 
         $producer = Kafka::publish(config('kafka.brokers'))
@@ -45,20 +45,31 @@ final class KafkaEventPublisher
                 'sasl.mechanisms' => config('kafka.sasl.mechanisms'),
                 'sasl.username' => config('kafka.sasl.username'),
                 'sasl.password' => config('kafka.sasl.password'),
-                'ssl.ca.location' => config(
-                    'kafka.ssl_ca_location',
-                    '/etc/ssl/certs/ca-certificates.crt'
-                ),
+                'request.timeout.ms' => '60000',
+                'metadata.max.age.ms' => '180000',
+                'socket.keepalive.enable' => 'true',
+                'compression.codec' => config('kafka.compressionCodec', 'none'),
             ]);
         }
 
-        $producer
+        logger()->info('Publishing Kafka message', [
+            'topic' => $topic,
+            'dsn' => $dsn,
+            'broker' => config('kafka.brokers'),
+            'protocol' => config('kafka.securityProtocol'),
+            'mechanism' => config('kafka.sasl.mechanisms'),
+            'hostname' => gethostname(),
+        ]);
+
+        $success = $producer
             ->withConfigOptions($options)
             ->send();
 
         logger()->info('Published Kafka message', [
             'topic' => $topic,
             'dsn' => $dsn,
+            'success' => $success,
+            'hostname' => gethostname(),
         ]);
     }
 }

@@ -14,8 +14,9 @@ class IngestController extends Controller
      */
     public function event(EventRequest $request, string $dsn, KafkaEventPublisher $publisher)
     {
-        logger()->info('Publishing Kafka event', [
+        logger()->info('Publishing Kafka events', [
             'dsn' => $dsn,
+            'event_count' => count($request->validated('events')),
         ]);
 
         foreach ($request->validated('events') as $event) {
